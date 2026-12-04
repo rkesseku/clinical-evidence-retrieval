@@ -51,7 +51,16 @@ format:
     #v(-0.55em) #line(length: 100%, stroke: 0.4pt + rgb("#999999"))
   ] },
   numbering: "1",
-  number-align: center,
+  footer: context {
+    set text(size: 8.5pt)
+    if counter(page).get().first() == 1 {
+      line(length: 28%, stroke: 0.4pt + rgb("#999999"))
+      v(-0.4em)
+      text(fill: rgb("#444444"))[Code, data and reproduction steps: #link("https://github.com/rkesseku/clinical-evidence-retrieval")[github.com/rkesseku/clinical-evidence-retrieval]]
+      v(-0.1em)
+    }
+    align(center, counter(page).display("1"))
+  },
 )
 #let keyresults(body) = block(width: 100%, inset: (x: 10pt, y: 8pt), stroke: (top: 0.6pt, bottom: 0.6pt), above: 1em, below: 1.2em)[
   #set text(size: 9.6pt)
@@ -68,8 +77,6 @@ format:
   #text(size: 11.5pt, style: "italic")[Quality and cost of each retrieval stage on a medical evidence benchmark]
   #v(0.9em)
   #text(size: 11pt)[Reagan Kesseku, Ph.D.]
-  #linebreak()
-  #text(size: 9.5pt)[Independent portfolio project #h(0.4em)·#h(0.4em) #link("https://github.com/rkesseku/clinical-evidence-retrieval")[github.com/rkesseku/clinical-evidence-retrieval]]
   #v(0.2em)
 ]
 #v(0.6em)
@@ -112,7 +119,7 @@ The questions and the documents use very different vocabularies ("does cholester
 
 # Approach
 
-![The four systems share their stages. BM25 and the dense encoder each return 100 candidates. Reciprocal rank fusion merges the two lists by rank alone, and the cross-encoder re-scores the top 100 fused candidates. Every system's output goes through the same scorer.](figures/architecture.png){#fig-arch width=95%}
+![The four systems share their stages. BM25 and the dense encoder each return 100 candidates. Reciprocal rank fusion merges the two lists by rank alone, and the cross-encoder re-scores the top 100 fused candidates. Every system's output goes through the same scorer.](figures/architecture.png){#fig-arch width=100%}
 
 - *BM25* [@robertson2009] is the standard keyword ranking function. I implemented it from scratch over an inverted index, with Lucene-style IDF, light stemming and the common defaults `k1 = 0.9`, `b = 0.4`. Nothing was tuned on the test questions.
 - *Dense retrieval* encodes every abstract once with `BAAI/bge-small-en-v1.5` (33M parameters) [@xiao2023cpack] and ranks documents by cosine similarity to the encoded question. At 3,633 documents, exact search over all vectors is simple and fast enough. A larger corpus would use an approximate index.
@@ -139,7 +146,7 @@ The test suite (22 tests, run in CI on Python 3.10 to 3.12) swaps the neural mod
 
 : NFCorpus test split, 323 questions. Hybrid fusion is best on every quality metric at the latency of the dense retriever alone. Bold marks the best value in each column (lowest for latency). All numbers come from `docs/results/metrics.json`, produced by `evidence-ir run-all`. {#tbl-results}
 
-![Left, nDCG\@10 for each system. Right, paired-bootstrap differences with 95% intervals. Every step up from BM25 helps, fusion beats the dense retriever, and adding the re-ranker to fusion moves nDCG\@10 down.](figures/ndcg_by_system.png){#fig-ndcg width=95%}
+![Left, nDCG\@10 for each system. Right, paired-bootstrap differences with 95% intervals. Every step up from BM25 helps, fusion beats the dense retriever, and adding the re-ranker to fusion moves nDCG\@10 down.](figures/ndcg_by_system.png){#fig-ndcg width=100%}
 
 | Comparison | Metric | Difference | 95% CI |
 |--------------------------------|-------------------|-------------------|------------------------------|
@@ -160,7 +167,7 @@ The test suite (22 tests, run in CI on Python 3.10 to 3.12) swaps the neural mod
 
 *The re-ranker did not pay for itself.* The MS MARCO cross-encoder made nDCG\@10 slightly worse than plain fusion (−0.012, interval just touching zero) while adding about 14.5 seconds per question on CPU. Recall\@100 is unchanged by construction, because re-ranking only re-orders the pool. The likely cause is domain shift. The model learned relevance from short web passages and search clicks, and consumer health questions matched to research abstracts look quite different.
 
-![Median latency per question on CPU (bars, labeled) with the 95th percentile (red ticks), on a log scale. Each neural stage costs roughly two orders of magnitude more than the one before. The machine was running other jobs during the measurement, so absolute values are pessimistic.](figures/latency_by_system.png){#fig-lat width=85%}
+![Median latency per question on CPU (bars, labeled) with the 95th percentile (red-brown ticks), on a log scale. Each neural stage costs roughly two orders of magnitude more than the one before. The machine was running other jobs during the measurement, so absolute values are pessimistic.](figures/latency_by_system.png){#fig-lat width=100%}
 
 ## Cost profile
 
@@ -200,7 +207,7 @@ pip install -e ".[dev,models,serve]"     # Python 3.10-3.12
 pytest && ruff check src tests          # offline: fake encoder, no downloads
 evidence-ir run-all --bm25-only         # BM25 only, seconds
 evidence-ir run-all                      # all four systems (downloads two models)
-python docs/brief/make_figures.py       # figures for this brief
+Rscript docs/brief/make_figures.R       # figures for this brief
 evidence-ir serve --port 8000           # POST /search, GET /health
 ```
 

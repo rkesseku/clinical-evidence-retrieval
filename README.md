@@ -149,7 +149,7 @@ pip install -e ".[dev,models,serve]"        # Python 3.10-3.12
 pytest && ruff check src tests             # offline tests: tiny fake encoder, no downloads
 evidence-ir run-all --bm25-only            # seconds; BM25 only
 evidence-ir run-all                         # all four systems; downloads the two models (~200 MB)
-python docs/brief/make_figures.py          # figures for the brief
+Rscript docs/brief/make_figures.R           # figures for the brief
 evidence-ir serve --port 8000              # FastAPI: POST /search, GET /health
 ```
 
