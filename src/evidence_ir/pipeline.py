@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 import numpy as np
 
 from .bm25 import BM25Retriever
-from .dense import DenseRetriever, Encoder
+from .dense import DenseRetriever, Encoder, dense_index
 from .fusion import reciprocal_rank_fusion
 from .rerank import PairScorer, Reranker
 
@@ -42,6 +43,8 @@ class SearchPipeline:
         depth: int = 100,
         rrf_k: int = 60,
         rerank_depth: int = 100,
+        titles: dict[str, str] | None = None,
+        doc_cache: str | Path | None = None,
     ) -> None:
         self.corpus = corpus
         self.depth = depth
@@ -53,7 +56,9 @@ class SearchPipeline:
         self.dense: DenseRetriever | None = None
         if encoder is not None:
             t0 = time.perf_counter()
-            self.dense = DenseRetriever(encoder).index(corpus)
+            name = getattr(encoder, "model_name", "encoder")
+            cache = Path(doc_cache) if doc_cache is not None else None
+            self.dense, _ = dense_index(name, encoder, corpus, titles, cache)
             self.index_seconds["dense"] = time.perf_counter() - t0
         self.reranker = Reranker(scorer, corpus, rerank_depth) if scorer is not None else None
 
