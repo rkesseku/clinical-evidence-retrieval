@@ -9,6 +9,9 @@ bi-encoder, reciprocal rank fusion and a cross-encoder re-ranker) and evaluates 
 BEIR **NFCorpus** medical benchmark, with per-query paired bootstrap tests and per-stage latency. It also
 includes a FastAPI `/search` service and a Colab notebook that fine-tunes the encoder on the training queries.
 
+Short brief: [`docs/brief/brief.pdf`](docs/brief/brief.pdf). Technical report:
+[`docs/brief/technical_report.pdf`](docs/brief/technical_report.pdf).
+
 ## Why this exists
 
 When a RAG answer is wrong, the cause is usually upstream: the right document was never retrieved.
@@ -181,6 +184,7 @@ src/evidence_ir/
 notebooks/finetune_embedder_colab.ipynb    Colab (GPU) runner for evidence_ir.finetune
 notebooks/finetune_embedder_kaggle.ipynb   Kaggle (GPU) version of the same runner
 docs/brief/brief.pdf                       project brief
+docs/brief/technical_report.pdf            technical report
 ```
 
 ## References

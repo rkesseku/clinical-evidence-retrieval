@@ -1,0 +1,271 @@
+---
+bibliography: references.bib
+csl: apa.csl
+citeproc: true
+link-citations: true
+link-bibliography: true
+linkcolor: "#1f4e9e"
+format:
+  typst:
+    papersize: us-letter
+    margin: {x: 1in, top: 1in, bottom: 0.95in}
+    fontsize: 10.5pt
+    mainfont: "Libertinus Serif"
+    section-numbering: "1.1"
+    toc: false
+---
+
+```{=typst}
+#set text(font: "Libertinus Serif", size: 10.5pt, hyphenate: true, lang: "en")
+#set par(justify: true, leading: 0.6em, spacing: 0.95em, first-line-indent: (amount: 1.2em, all: false))
+#show raw: set text(font: "DejaVu Sans Mono", size: 8.6pt)
+#show link: set text(fill: rgb("#1a3d7c"))
+#show cite: set text(fill: rgb("#1a3d7c"))
+#show <refs>: set par(hanging-indent: 0.5in, first-line-indent: 0pt, justify: false)
+#set bibliography(title: "References")
+#show bibliography: set text(size: 9.5pt)
+#show bibliography: set par(justify: false)
+// Headings: black, numbered, compact
+#show heading: set text(fill: black)
+#show heading.where(level: 1): it => block(above: 1.35em, below: 0.7em)[#set text(size: 12pt, weight: "bold"); #it]
+#show heading.where(level: 2): it => block(above: 1.1em, below: 0.55em)[#set text(size: 10.5pt, weight: "bold", style: "italic"); #it]
+#show heading.where(level: 3): it => block(above: 0.9em, below: 0.4em)[#set text(size: 10.5pt, weight: "regular", style: "italic"); #it]
+// Booktabs tables, captions above tables and below figures, 9.5pt captions with bold labels
+#set table.hline(stroke: 0.5pt)
+#show table: it => box(stroke: (top: 0.9pt, bottom: 0.9pt), it)
+#show table: set text(size: 9.3pt)
+#show table: set par(justify: false)
+#show figure.where(kind: table): set figure.caption(position: top)
+#show figure.caption: set text(size: 9.3pt)
+#show figure.caption: set par(justify: true, first-line-indent: 0pt)
+#show figure.caption: it => context [#strong[#it.supplement~#it.counter.display(it.numbering).] #it.body]
+#set figure(gap: 0.8em)
+#show figure: set block(above: 1.3em, below: 1.3em)
+#set list(indent: 0.9em, body-indent: 0.5em)
+#set enum(indent: 0.9em, body-indent: 0.5em)
+// Running head from page 2, centered page number
+#set page(
+  header: context { if counter(page).get().first() > 1 [
+    #set text(size: 8.5pt, fill: rgb("#555555"))
+    #smallcaps[R. Kesseku] #h(1fr) #emph[Clinical Evidence Retrieval]
+    #v(-0.55em) #line(length: 100%, stroke: 0.4pt + rgb("#999999"))
+  ] },
+  numbering: "1",
+  footer: context {
+    set text(size: 8.5pt)
+    if counter(page).get().first() == 1 {
+      line(length: 28%, stroke: 0.4pt + rgb("#999999"))
+      v(-0.4em)
+      text(fill: rgb("#444444"))[Code, data and reproduction steps: #link("https://github.com/rkesseku/clinical-evidence-retrieval")[github.com/rkesseku/clinical-evidence-retrieval]]
+      v(-0.1em)
+    }
+    align(center, counter(page).display("1"))
+  },
+)
+#let keyresults(body) = block(width: 100%, inset: (x: 10pt, y: 8pt), stroke: (top: 0.6pt, bottom: 0.6pt), above: 1em, below: 1.2em)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: false)
+  #text(weight: "bold", size: 9.6pt)[Key results] \
+  #body
+]
+// Title block
+#align(center)[
+  #set par(justify: false, first-line-indent: 0pt)
+  #v(0.2em)
+  #text(size: 16.5pt, weight: "bold")[Clinical Evidence Retrieval: What a RAG System Reads First]
+  #v(0.35em)
+  #text(size: 11.5pt, style: "italic")[BM25, dense retrieval, rank fusion and a cross-encoder on BEIR NFCorpus, measured stage by stage with paired tests and per-stage latency]
+  #v(0.9em)
+  #text(size: 11pt)[Reagan Kesseku, Ph.D.]
+  #v(0.2em)
+  #text(size: 9.5pt)[Technical report. A two-page summary is in `docs/brief/brief.pdf`.]
+]
+#v(0.6em)
+#pad(x: 0.45in)[
+  #set text(size: 9.6pt)
+  #set par(first-line-indent: 0pt, justify: true)
+  #align(center)[#text(weight: "bold", size: 9.6pt)[Abstract]]
+  #v(-0.2em)
+  A retrieval-augmented assistant can only answer from the documents its retriever finds, yet teams often add hybrid search and a re-ranker without measuring whether each stage earns its latency. I built a four-stage retrieval stack (BM25, a dense bi-encoder, reciprocal rank fusion and a cross-encoder re-ranker) behind one evaluation harness and tested it on the 323 test queries of the BEIR NFCorpus medical benchmark, which pairs consumer health topics with PubMed abstracts. Hybrid fusion raised nDCG\@10 from 0.322 for BM25 to 0.365, a paired difference of +0.043 (95% CI +0.030 to +0.056), and put 32% more of the relevant evidence in the top 100, for well under a millisecond on top of dense search. It beat BM25 on 129 queries and lost on 50. An off-the-shelf cross-encoder trained on web search did not help (−0.012, CI −0.026 to +0.001) and added about 14.5 seconds per query on CPU. Its losses were concentrated in broad topics with many relevant abstracts. A 200-trial Optuna search on the dev split found no setting that beat the defaults on test. After a Holm correction for 15 comparisons, every fusion gain survives, while the dense retriever's nDCG\@10 gain over BM25 does not. For a corpus like this one, the inexpensive upgrade is the right one.
+  #v(0.3em)
+  #emph[Keywords:] information retrieval, hybrid search, BM25, dense retrieval, reciprocal rank fusion, re-ranking, RAG, evaluation
+]
+```
+
+```{=typst}
+#keyresults[
+- nDCG\@10 0.322 for BM25 and 0.365 for hybrid fusion, +0.043 (95% CI +0.030 to +0.056). Recall\@100 rose from 0.242 to 0.319.
+- Hybrid beat BM25 on 129 queries, tied on 144 and lost on 50. It also beat the dense retriever alone (+0.021, CI +0.008 to +0.035).
+- The web-trained cross-encoder won and lost about equally often (92 against 94 queries), lowered nDCG\@10 by 0.012 and took about 14.5 s per query on CPU.
+- Optuna tuning on dev improved dev scores slightly but not test scores. The defaults stay.
+- The BM25 baseline reproduces BEIR's published 0.325, which checks the scoring code. 33 offline tests run in CI with fake models.
+]
+```
+
+# The problem
+
+Most assistants built on company or clinical knowledge follow the same pattern. A user asks a question, a *retriever* finds a handful of relevant documents, and a language model writes an answer from them [@lewis2020rag]. When the answer is wrong, the cause is very often the retriever. If the right document never reaches the handful, no prompt can recover it.
+
+Retrieval also has a cost profile that people underestimate. A keyword index answers in well under a millisecond. A neural encoder adds hundreds of milliseconds on a CPU. A cross-encoder, which reads the query and each candidate together, costs far more again. Hybrid search and re-ranking are widely described as best practice, but whether they are worth their cost depends on the corpus and the people searching it. This report measures that for one medical corpus. It asks four questions, each answered with a paired confidence interval.
+
+1. How much does a dense retriever add over a well-configured keyword baseline?
+2. Does fusing the two beat either one alone?
+3. Does an off-the-shelf cross-encoder trained on web search improve the ranking of medical evidence?
+4. What does each stage cost per query?
+
+# Data
+
+NFCorpus [@boteva2016], in the version distributed with the BEIR benchmark [@thakur2021], pairs queries from NutritionFacts.org with PubMed research abstracts. Each query-abstract pair is labeled 2 when the abstract is directly cited as evidence and 1 when it is indirectly relevant. The corpus has 3,633 abstracts. The test split has 323 queries with at least one relevant abstract, and it is used only for evaluation. The training split (2,590 queries, about 110,000 judgments) is reserved for fine-tuning, and the dev split (324 queries) for model selection and the Optuna search.
+
+Two properties of the queries matter for the results. First, they are short. The median test query has 2 words and three quarters have 5 or fewer. Many are topic names, such as "deafness", "DHA" or "domoic acid", and the rest are article titles written for the public, such as "Stopping Heart Disease in Childhood". Second, the number of relevant abstracts varies enormously, from 1 to 475 per query with a median of 16. A broad topic like a common nutrient has hundreds of relevant abstracts, while a narrow one has a few. The queries and the abstracts also use very different vocabularies, consumer language against methods-heavy research prose, which is the setting where keyword search struggles and semantic retrieval is supposed to help.
+
+NFCorpus is a public research benchmark, not clinical-note data, and contains no patient information. The data is not redistributed in the repository.
+
+# Methods
+
+## Four systems with shared stages
+
+![The four systems share their stages. BM25 and the dense encoder each return 100 candidates. Reciprocal rank fusion merges the two lists by rank alone, and the cross-encoder re-scores the top 100 fused candidates. Every system's output goes through the same scorer.](figures/architecture.png){#fig-arch width=100%}
+
+*BM25* [@robertson2009] is the standard keyword ranking function. I implemented it from scratch over an inverted index, with Lucene-style inverse document frequency, a small stop-word list, light stemming and the common defaults `k1 = 0.9` and `b = 0.4`. Nothing was tuned on the test queries.
+
+*Dense retrieval* encodes every abstract once with `BAAI/bge-small-en-v1.5` [@xiao2023cpack], a 33-million-parameter bi-encoder, and ranks documents by cosine similarity to the encoded query, with BGE's recommended query instruction. At 3,633 documents, exact search over all vectors is simple and fast enough. A larger corpus would need an approximate nearest-neighbour index.
+
+*Reciprocal rank fusion* (RRF) [@cormack2009] gives each document the score $\sum_{l} 1/(k + r_l)$, where $r_l$ is its rank in list $l$, summed over the two lists, with $k = 60$. Because it uses ranks only, BM25 scores and cosine similarities never have to be put on a common scale. That is why RRF is a dependable default in production search.
+
+*Cross-encoder re-ranking* [@nogueira2019] feeds each (query, abstract) pair to `cross-encoder/ms-marco-MiniLM-L-6-v2`, a model trained on Bing search queries and passages from MS MARCO [@nguyen2016msmarco], and re-orders the top 100 fused candidates by its score. Re-ranking only re-orders the pool, so Recall\@100 cannot change.
+
+## Metrics and tests
+
+One scoring function, following trec_eval and BEIR conventions, scores all four systems.
+
+- *nDCG\@10* rewards placing directly relevant abstracts (label 2) above indirectly relevant ones (label 1) in the first ten results, normalized by the best possible ordering.
+- *Recall\@100* is the share of a query's relevant abstracts that reach the 100-candidate pool at all. It matters because a downstream re-ranker or language model can only use what is in the pool.
+- *MRR\@10* is the reciprocal rank of the first relevant result in the top ten, which measures how quickly a reader finds something useful.
+
+Every system runs on the same 323 queries, so comparisons are paired. For each pair of systems the harness resamples queries 2,000 times (seed 0) and reports the mean per-query difference, a 95% percentile interval and a one-sided p-value. The harness reports 15 such comparisons, so I also apply a Holm correction [@holm1979] to the bootstrap p-values to see which conclusions survive testing many differences at once. Latency is wall-clock time per query, measured one query at a time on a laptop CPU that was also running other jobs, so absolute values are pessimistic and the ratios between stages are the useful part.
+
+## Software
+
+Every stage sits behind one interface, and a FastAPI service exposes `POST /search` with the system name as a parameter and returns document ids, scores, snippets and per-stage timings. One command, `evidence-ir run-all`, writes every number in this report. The offline test suite (33 tests, run in CI on Python 3.10 to 3.12) swaps the neural models for a small hashing encoder and a word-overlap scorer. It checks the metrics against hand-computed values and covers fusion arithmetic, BM25 behaviour, re-ranking order, the data loader, the bootstrap, the API, the tuning search and the fine-tuning selection logic, all without network access.
+
+# Results
+
+## Headline comparison
+
+| System | nDCG\@10 | Recall\@100 | MRR\@10 | Median ms | p95 ms |
+|:-----------------------------|:---------:|:-----------:|:---------:|:---------:|:--------:|
+| BM25 | 0.322 | 0.242 | 0.527 | **0.4** | **0.7** |
+| Dense (bge-small) | 0.344 | 0.313 | 0.531 | 336 | 724 |
+| Hybrid (RRF) | **0.365** | **0.319** | **0.583** | 337 | 725 |
+| Hybrid + cross-encoder | 0.353 | **0.319** | 0.579 | 14,852 | 18,115 |
+
+: NFCorpus test split, 323 queries. Latency is per query on a shared laptop CPU. Bold marks the best value in each column. All numbers come from `docs/results/metrics.json`. {#tbl-results}
+
+![Left, nDCG\@10 for each system. Right, paired-bootstrap differences with 95% intervals.](figures/ndcg_by_system.png){#fig-ndcg width=100%}
+
+As a check on the harness, the BM25 baseline scored 0.322, against 0.325 for BM25 on NFCorpus in the BEIR paper [@thakur2021]. That agreement confirms that data loading, relevance labels and nDCG are computed the same way as the published benchmark.
+
+@tbl-boot gives every paired comparison the harness reports, with the Holm-adjusted verdict.
+
+| Comparison | nDCG\@10 | Recall\@100 | MRR\@10 |
+|:---------------------|:-----------------------:|:-----------------------:|:-----------------------:|
+| Dense − BM25 | +0.022 [+0.002, +0.042] | **+0.070** [+0.051, +0.090] | +0.004 [−0.036, +0.041] |
+| Hybrid − BM25 | **+0.043** [+0.030, +0.056] | **+0.076** [+0.060, +0.092] | **+0.055** [+0.027, +0.082] |
+| Hybrid − dense | **+0.021** [+0.008, +0.035] | +0.006 [−0.004, +0.016] | **+0.052** [+0.022, +0.083] |
+| Re-rank − BM25 | **+0.031** [+0.017, +0.045] | **+0.076** [+0.060, +0.092] | **+0.052** [+0.022, +0.083] |
+| Re-rank − hybrid | −0.012 [−0.026, +0.001] | 0 (by construction) | −0.003 [−0.030, +0.024] |
+
+: All 15 paired comparisons, mean difference with 95% bootstrap interval. Bold marks differences that remain significant at the 5% level after a Holm correction across the 15 tests. {#tbl-boot}
+
+*Fusion is the clear win.* Hybrid search beat BM25 on every metric, with intervals well clear of zero, and every one of those gains survives the Holm correction. nDCG\@10 rose by 13% in relative terms and Recall\@100 by 32%. Hybrid also beat the dense retriever alone on nDCG\@10 (+0.021) and MRR\@10 (+0.052), though not on Recall\@100, where the dense list already supplies most of the pool. Keyword and semantic matching fail on different queries, so combining them by rank recovers the strengths of both. The fusion step itself costs well under a millisecond.
+
+*The dense retriever's gain is in recall, not ranking.* On its own, the embedding model lifted Recall\@100 by 0.070, a robust result. Its nDCG\@10 gain over BM25 (+0.022) has an interval that only just clears zero, and it does not survive the Holm correction. Its MRR\@10 gain (+0.004) is indistinguishable from zero. The dense model finds more of the relevant evidence somewhere in the list without reliably putting it first. A per-query paired test separates these two effects, which a single average would blur.
+
+*The re-ranker did not pay for itself.* The MS MARCO cross-encoder made nDCG\@10 slightly worse than plain fusion (−0.012, interval just touching zero) while adding about 14.5 seconds per query on CPU, roughly 44 times the latency of the hybrid system.
+
+## Per-query view
+
+Averages hide how often each change helps. @tbl-wtl counts, for each comparison, the queries where nDCG\@10 went up, stayed the same or went down.
+
+| Comparison | Better | Same | Worse |
+|:------------------------|:----:|:----:|:----:|
+| Dense vs BM25 | 120 | 112 | 91 |
+| Hybrid vs BM25 | **129** | 144 | **50** |
+| Hybrid vs dense | 115 | 123 | 85 |
+| Re-rank vs hybrid | 92 | 137 | 94 |
+
+: Per-query nDCG\@10 changes on the 323 test queries. Many ties are queries where both systems score zero, for example 83 of the 144 ties between hybrid and BM25. {#tbl-wtl}
+
+Hybrid fusion helped more than two and a half times as often as it hurt against BM25. The dense retriever on its own was much less consistent. It helped on 120 queries but hurt on 91, which is why its average gain is fragile. The re-ranker was a coin flip, better on 92 queries and worse on 94.
+
+A large block of queries defeats every system. On 70 of the 323 queries (22%), no system placed any relevant abstract in the top ten. BM25 scored zero nDCG\@10 on 98 queries and hybrid on 86. At the pool level, BM25 retrieved none of the relevant abstracts in its top 100 for 70 queries, and the dense and hybrid systems for about 50. Hybrid search narrows the set of complete misses but does not remove it. These hard queries skew short and narrow. 51 of the 70 have one or two words, such as "eggnog", "halibut" or "Fosamax", and their median number of relevant abstracts is 5, against 16 for all queries. A bare topic name with only a few relevant abstracts gives neither matching style much to work with.
+
+## Where each stage helps
+
+@tbl-strata breaks nDCG\@10 down by how many relevant abstracts a query has and by query length.
+
+| Group | Queries | BM25 | Dense | Hybrid | Re-ranked |
+|:---------------------------|:----:|:-----:|:-----:|:-----:|:-----:|
+| 1 to 5 relevant abstracts | 86 | 0.284 | 0.272 | 0.306 | **0.308** |
+| 6 to 20 relevant | 93 | 0.243 | 0.270 | **0.289** | 0.285 |
+| 21 or more relevant | 144 | 0.395 | 0.434 | **0.449** | 0.424 |
+| 1 to 3 words | 192 | 0.346 | 0.347 | **0.385** | 0.366 |
+| 4 to 6 words | 96 | 0.276 | **0.345** | 0.334 | 0.334 |
+| 7 or more words | 35 | 0.313 | 0.322 | **0.342** | 0.332 |
+
+: Mean nDCG\@10 by number of relevant abstracts per query and by query length in words. Bold marks the best system in each row. These are descriptive splits and carry no test. {#tbl-strata}
+
+Three patterns stand out. First, the dense retriever added nothing over BM25 on the shortest queries (0.347 against 0.346) and helped most on medium-length ones (0.345 against 0.276), where a query carries enough meaning for an embedding to use. Fusion still helped on short queries (0.385), because the two retrievers miss different documents even when neither is better on average. Second, on queries with only a few relevant abstracts, dense retrieval alone was slightly worse than BM25, perhaps because an exact term match matters most when only a handful of documents qualify. Third, the re-ranker's loss was concentrated in broad topics with many relevant abstracts, where it lowered nDCG\@10 from 0.449 to 0.424. On narrow topics it was neutral or slightly positive. A plausible reading is that a model trained to find the single best web passage for a query is poorly suited to ordering dozens of similar, all-relevant abstracts by evidence grade.
+
+## Cost
+
+![Median latency per query on CPU (bars, labeled) with the 95th percentile (ticks), on a log scale. Each neural stage costs roughly two orders of magnitude more than the one before.](figures/latency_by_system.png){#fig-lat width=100%}
+
+Per query, BM25 took 0.4 ms, the dense encoder about a third of a second and the cross-encoder nearly 15 seconds for 100 pairs (medians). Encoding the corpus once took 17 minutes on the same CPU. Both neural stages would be much faster on a GPU, but the ratios between stages remain. Fusion adds no measurable time on top of the dense retriever, which makes hybrid search the best quality per millisecond on this corpus.
+
+## Does tuning the defaults help?
+
+I ran two Optuna searches [@akiba2019] with the tree-structured Parzen estimator, 200 trials each, maximizing nDCG\@10 on the 324 dev queries with the defaults as the first trial. One tuned BM25's `k1` and `b`. The other tuned the hybrid system, adding the RRF constant and a weight on the dense list. Each tuned setting and the defaults were then scored once on test.
+
+| System | Setting | Dev nDCG\@10 | Test nDCG\@10 | Test MRR\@10 |
+|:--------|:-----------------------------------------|:------------:|:------------:|:-----------:|
+| BM25 | default (`k1` 0.9, `b` 0.4) | 0.284 | 0.322 | 0.527 |
+| BM25 | tuned (`k1` 2.34, `b` 0.50) | **0.289** | **0.325** | **0.533** |
+| Hybrid | default (`k` 60, equal weights) | 0.335 | **0.365** | **0.583** |
+| Hybrid | tuned (`k1` 2.72, `b` 0.15, `k` 14.6, dense weight 2.02) | **0.342** | 0.358 | 0.559 |
+
+: Optuna tuning on the dev split, scored once on test. Bold marks the better setting per system and column. {#tbl-tune}
+
+Tuning raised dev nDCG\@10 a little, but the gains did not carry over. On test, tuned BM25 changed nDCG\@10 by +0.003 (95% CI −0.002 to +0.009), and the tuned hybrid by −0.007 (−0.015 to +0.002) with a significant loss in MRR\@10 (−0.023, −0.044 to −0.002). The tuned hybrid leaned harder on the dense list and used a sharper fusion constant, which fit the dev queries and generalized worse. The standard defaults are already close to optimal here, so every headline result uses them.
+
+## Fine-tuning (set up, not yet run)
+
+The repository includes encoder fine-tuning that has not been run, because it needs a GPU. It trains `bge-small` with a contrastive loss that uses the other documents in each batch as negatives, on the training split only. For each of three learning rates it trains for up to three epochs and scores dense nDCG\@10 on dev after every epoch, with the untuned model as a candidate, so fine-tuning is kept only if it helps on dev. The best dev checkpoint and the base model are then evaluated once on test with the same paired tests. An offline test with a fake encoder checks that the test split plays no part in training or selection. No fine-tuning result is claimed in this report.
+
+# What it means in practice
+
+For a medical retrieval system on a corpus like this one, BM25 plus a small embedding model fused by rank is the configuration to beat. It was the most accurate of the four systems, helped on far more queries than it hurt, and added well under a millisecond on top of the dense search it already needs. A team with only keyword search can expect the largest gain from adding a dense retriever and fusing the two lists, not from adding a re-ranker.
+
+A general-purpose cross-encoder should not go into a production path on faith. Here it added about 14.5 seconds per query on CPU and slightly hurt ranking, mostly on broad topics. It should be validated on in-domain judgments first, or replaced by a domain-adapted model. The result does not show that re-ranking is useless for medical search. It shows that this particular web-trained model did not transfer to this corpus.
+
+Finally, measure quality and cost together, per query. The per-query view showed that the dense retriever's average gain hides almost as many losses as wins, and that a fifth of queries defeat every system. Those are the queries a RAG system will answer badly, and they are the place to look for the next improvement.
+
+# Limitations
+
+*One corpus and one run per model.* The intervals reflect sampling over queries, not training variance or other collections. The re-ranking conclusion in particular may not transfer to other medical corpora or to clinical notes. NFCorpus pairs consumer health topics with research abstracts, a narrower task than clinical search.
+
+*Small models only.* Larger embedding models and a biomedical re-ranker would likely change the re-ranking result, and they are the obvious next experiments, each judged against hybrid fusion with the same paired tests.
+
+*Descriptive strata.* The breakdowns by relevant count and query length are descriptive. They were computed after the main results and carry no test, so they suggest where to look rather than prove a mechanism.
+
+*Untuned depth and shared hardware.* Candidate depth (100) was not tuned. Latency was measured on a shared laptop CPU, so absolute times are pessimistic.
+
+# How to reproduce
+
+The README lists the commands. In short, `pip install -e ".[dev,models,serve]"` installs the package and `pytest` runs the 33 offline tests. After downloading NFCorpus into `data/raw/`, `evidence-ir run-all` writes `metrics.json`, the per-query scores and the comparison table in `docs/results/`, and `evidence-ir tune` reruns the Optuna study. `Rscript docs/brief/make_figures.R` draws the figures, and `evidence-ir serve` starts the search API.
+
+# References {.unnumbered}
+
+::: {#refs}
+:::
