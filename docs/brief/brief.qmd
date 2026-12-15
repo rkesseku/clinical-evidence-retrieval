@@ -132,7 +132,7 @@ One scoring function, following the trec_eval and BEIR conventions, scores all f
 
 Every system runs on the same 323 questions, so the comparisons are *paired*. For each pair of systems the harness resamples questions 2,000 times and reports the mean per-question difference, a 95% percentile interval and a one-sided p-value. Latency is wall-clock time per question, measured one question at a time on a laptop CPU. The BM25 baseline reproduces the BEIR paper's published BM25 score for this dataset (0.322 here against 0.325 reported), which confirms that data loading and scoring are correct.
 
-The test suite (22 tests, run in CI on Python 3.10 to 3.12) swaps the neural models for a small hashing encoder and a word-overlap scorer. It checks the metric definitions against hand-computed values and covers fusion arithmetic, BM25 behavior, re-ranking order, the data loader's filtering, the bootstrap, the API, the tuning search and the fine-tuning selection logic, all without network access.
+The test suite (33 tests, run in CI on Python 3.10 to 3.12) swaps the neural models for a small hashing encoder and a word-overlap scorer. It checks the metric definitions against hand-computed values and covers fusion arithmetic, BM25 behavior, re-ranking order, the data loader's filtering, the bootstrap, the API, the tuning search and the fine-tuning selection logic, all without network access.
 
 
 # Results
