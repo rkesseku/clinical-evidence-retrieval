@@ -62,6 +62,9 @@ def test_api_search_and_errors(pipe):
     assert r.status_code == 200
     body = r.json()
     assert len(body["hits"]) == 2 and body["hits"][0]["doc_id"] in {"d1", "d4"}
-    assert "rerank_ms" in body["timings"]
+    assert body["system"] == "hybrid" and "rerank_ms" not in body["timings"]
+    q = {"query": "breast cancer cholesterol", "k": 2, "system": "hybrid+rerank"}
+    r2 = client.post("/search", json=q)
+    assert r2.status_code == 200 and "rerank_ms" in r2.json()["timings"]
     assert client.post("/search", json={"query": "x", "system": "nope"}).status_code == 400
     assert client.post("/search", json={"query": ""}).status_code == 422

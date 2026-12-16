@@ -10,7 +10,7 @@ from .pipeline import SearchPipeline
 
 class SearchRequest(BaseModel):
     query: str = Field(..., min_length=1, max_length=2000)
-    system: str = "hybrid+rerank"
+    system: str = "hybrid"
     k: int = Field(10, ge=1, le=100)
 
 
